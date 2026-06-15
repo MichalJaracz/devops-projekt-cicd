@@ -1,0 +1,38 @@
+name: CI - Build, Test and Push
+
+on:
+  push:
+    branches: [ "main" ] # upewnij się, czy Twój główny branch na GitHubie nazywa się main czy master
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu repozytorium
+        uses: actions/checkout@v4
+
+      - name: Instalacja Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalacja zaleznosci i uruchomienie testow
+        run: |
+          pip install -r requirements.txt
+          pytest test_app.py
+
+      - name: Logowanie do Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Zbudowanie i wypchniecie obrazu Docker do Azure
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.ACR_LOGIN_SERVER }}/python-app:latest
+            ${{ secrets.ACR_LOGIN_SERVER }}/python-app:${{ github.sha }}
