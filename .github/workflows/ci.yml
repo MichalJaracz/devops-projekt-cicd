@@ -2,7 +2,7 @@ name: CI - Build, Test and Push
 
 on:
   push:
-    branches: [ "main" ] # upewnij się, czy Twój główny branch na GitHubie nazywa się main czy master
+    branches: [ "main" ] 
 
 jobs:
   build-test-push:
